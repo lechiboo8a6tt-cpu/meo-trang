@@ -78,10 +78,10 @@
     snowflakes.push({ x: Math.random() * BW, y: Math.random() * BH, r: 0.8 + Math.random() * 1.8, vy: 0.04 + Math.random() * 0.06, ph: Math.random() * Math.PI * 2, a: 0.5 + Math.random() * 0.5 });
   }
   var clouds = [
-    { x: 30, y: 26, s: 1.0, sp: 2.2 },
-    { x: 150, y: 16, s: 1.35, sp: 1.5 },
-    { x: 200, y: 48, s: 0.8, sp: 3.0 },
-    { x: 70, y: 58, s: 0.7, sp: 2.6 }
+    { x: 150, y: 16, s: 1.15, sp: 1.4 },
+    { x: 205, y: 42, s: 0.75, sp: 2.0 },
+    { x: 55, y: 54, s: 0.55, sp: 2.4 },
+    { x: 110, y: 62, s: 0.45, sp: 2.8 }
   ];
 
   // ---------- Scene pieces (drawn in buffer pixels) ----------
@@ -127,7 +127,7 @@
   }
 
   function drawMoon() {
-    var mx = 42, my = 40, mr = 15;
+    var mx = 46, my = 42, mr = 19;
     var glow = bctx.createRadialGradient(mx, my, mr * 0.4, mx, my, mr * 2.6);
     glow.addColorStop(0, 'rgba(245,230,168,0.35)');
     glow.addColorStop(1, 'rgba(245,230,168,0)');
@@ -151,19 +151,18 @@
   }
 
   function drawCloud(c) {
-    var bumps = [[0, 0, 26, 9], [-20, 3, 18, 7], [20, 3, 21, 7], [0, 5, 32, 8]];
-    bctx.fillStyle = 'rgba(147,169,204,0.85)';
-    var i;
-    for (i = 0; i < bumps.length; i++) {
-      bctx.beginPath();
-      bctx.ellipse(c.x + bumps[i][0] * c.s, c.y + 2.5 + bumps[i][1] * c.s, bumps[i][2] * c.s, bumps[i][3] * c.s, 0, 0, Math.PI * 2);
-      bctx.fill();
-    }
-    bctx.fillStyle = 'rgba(215,229,255,0.95)';
-    for (i = 0; i < bumps.length; i++) {
-      bctx.beginPath();
-      bctx.ellipse(c.x + bumps[i][0] * c.s, c.y + bumps[i][1] * c.s, bumps[i][2] * c.s, bumps[i][3] * c.s, 0, 0, Math.PI * 2);
-      bctx.fill();
+    // stepped flat-bottom pixel cloud (wide horizontal bands, like the reference)
+    var rows = [
+      [0, 30, 2], [3, 44, 2], [6, 52, 1], [9, 58, 1], [12, 54, 0], [15, 44, 0]
+    ];
+    var cols = ['#93a9cc', '#c3d4ee', '#eef4ff'];
+    for (var i = 0; i < rows.length; i++) {
+      var dy = rows[i][0] * c.s;
+      var hw = rows[i][1] * c.s;
+      bctx.fillStyle = cols[rows[i][2]];
+      bctx.fillRect(c.x - hw, c.y + dy, hw * 2, 3 * c.s);
+      bctx.fillStyle = 'rgba(90,110,160,0.35)';
+      bctx.fillRect(c.x - hw, c.y + dy + 2.2 * c.s, hw * 2, 0.8 * c.s);
     }
   }
 
@@ -200,7 +199,7 @@
   for (var oi = 0; oi < 46; oi++) {
     ornamentsPx.push({ h: 0.12 + Math.random() * 0.82, a: Math.random() * Math.PI * 2, col: ORN[(Math.random() * ORN.length) | 0], ph: Math.random() * Math.PI * 2 });
   }
-  function coneRadius(y01) { return 2 + y01 * 38; }
+  function coneRadius(y01) { return 2 + y01 * 44; }
   function drawGift(x, y, w, h, box, ribbon) {
     bctx.fillStyle = box;
     bctx.fillRect(x, y, w, h);
@@ -284,51 +283,51 @@
     bctx.translate(cx, groundY);
     bctx.scale(1, breath);
     bctx.beginPath();
-    bctx.moveTo(-32 * u, 0);
-    bctx.bezierCurveTo(-34 * u, -30 * u, -24 * u, -52 * u, -17 * u, -66 * u);
-    bctx.lineTo(-21 * u, -88 * u);
-    bctx.lineTo(-9 * u, -74 * u);
-    bctx.quadraticCurveTo(0, -80 * u, 9 * u, -74 * u);
-    bctx.lineTo(19 * u, -90 * u);
-    bctx.lineTo(18 * u, -66 * u);
-    bctx.bezierCurveTo(25 * u, -52 * u, 33 * u, -28 * u, 31 * u, -2 * u);
-    bctx.quadraticCurveTo(0, 4 * u, -32 * u, 0);
+    bctx.moveTo(-44 * u, 0);
+    bctx.bezierCurveTo(-46 * u, -30 * u, -33 * u, -52 * u, -23 * u, -66 * u);
+    bctx.lineTo(-28 * u, -88 * u);
+    bctx.lineTo(-12 * u, -74 * u);
+    bctx.quadraticCurveTo(0, -80 * u, 12 * u, -74 * u);
+    bctx.lineTo(25 * u, -90 * u);
+    bctx.lineTo(24 * u, -66 * u);
+    bctx.bezierCurveTo(34 * u, -52 * u, 45 * u, -28 * u, 42 * u, -2 * u);
+    bctx.quadraticCurveTo(0, 4 * u, -44 * u, 0);
     bctx.closePath();
     bctx.fillStyle = bodyCol;
     bctx.fill();
     bctx.beginPath();
-    bctx.moveTo(18 * u, -66 * u);
-    bctx.bezierCurveTo(25 * u, -52 * u, 33 * u, -28 * u, 31 * u, -2 * u);
+    bctx.moveTo(24 * u, -66 * u);
+    bctx.bezierCurveTo(34 * u, -52 * u, 45 * u, -28 * u, 42 * u, -2 * u);
     bctx.strokeStyle = rimCol;
     bctx.lineWidth = 1.6 * u;
     bctx.stroke();
     // Santa hat tipped over one ear + scarf
     bctx.beginPath();
-    bctx.moveTo(-11 * u, -76 * u);
-    bctx.lineTo(9 * u, -79 * u);
+    bctx.moveTo(-14 * u, -76 * u);
+    bctx.lineTo(11 * u, -79 * u);
     bctx.quadraticCurveTo(16 * u, -88 * u, 15 * u, -94 * u);
     bctx.quadraticCurveTo(22 * u, -90 * u, 19 * u, -82 * u);
     bctx.closePath();
     bctx.fillStyle = '#d90429';
     bctx.fill();
-    bctx.fillRect(-12 * u, -80 * u, 23 * u, 5.5 * u);
+    bctx.fillRect(-15 * u, -80 * u, 29 * u, 5.5 * u);
     bctx.fillStyle = '#ffffff';
     bctx.beginPath(); bctx.arc(16 * u, -88 * u, 3.6 * u, 0, Math.PI * 2); bctx.fill();
-    bctx.fillRect(-12 * u, -80 * u, 23 * u, 2.2 * u);
+    bctx.fillRect(-15 * u, -80 * u, 29 * u, 2.2 * u);
     bctx.fillStyle = '#d90429';
-    bctx.fillRect(-13 * u, -64 * u, 26 * u, 6 * u);
-    bctx.fillRect(7 * u, -58 * u, 6 * u, 12 * u);
+    bctx.fillRect(-17 * u, -64 * u, 34 * u, 6 * u);
+    bctx.fillRect(10 * u, -58 * u, 7 * u, 12 * u);
     bctx.restore();
 
     // Tail curling around the side, tip swaying gently
     var sway = Math.sin(now * 0.0022 + phase) * 4 * u;
     bctx.beginPath();
     if (tailSide < 0) {
-      bctx.moveTo(cx - 28 * u, groundY - 2 * u);
-      bctx.quadraticCurveTo(cx - 44 * u, groundY + 1 * u, cx - (40 * u + sway), groundY - 8 * u);
+      bctx.moveTo(cx - 38 * u, groundY - 2 * u);
+      bctx.quadraticCurveTo(cx - 58 * u, groundY + 1 * u, cx - (54 * u + sway), groundY - 8 * u);
     } else {
-      bctx.moveTo(cx + 28 * u, groundY - 2 * u);
-      bctx.quadraticCurveTo(cx + 44 * u, groundY + 1 * u, cx + (40 * u - sway), groundY - 8 * u);
+      bctx.moveTo(cx + 38 * u, groundY - 2 * u);
+      bctx.quadraticCurveTo(cx + 58 * u, groundY + 1 * u, cx + (54 * u - sway), groundY - 8 * u);
     }
     bctx.strokeStyle = bodyCol;
     bctx.lineWidth = 4.5 * u;
@@ -361,7 +360,7 @@
     for (var ci = 0; ci < clouds.length; ci++) {
       var c = clouds[ci];
       c.x += c.sp * dt;
-      if (c.x - 60 * c.s > BW) c.x = -60 * c.s;
+      if (c.x - 90 * c.s > BW) c.x = -90 * c.s;
       drawCloud(c);
     }
 
@@ -373,8 +372,8 @@
     drawTreeAndGifts(now);
 
     // the two cats from behind, breathing gently, tails swaying
-    drawCat(150, 111, 38, '#17171f', 'rgba(140,150,190,0.7)', 0, -1, now);
-    drawCat(174, 111, 39, '#f2ead8', 'rgba(190,170,140,0.8)', 1.6, 1, now);
+    drawCat(146, 111, 46, '#17171f', 'rgba(140,150,190,0.7)', 0, -1, now);
+    drawCat(176, 111, 48, '#f2ead8', 'rgba(190,170,140,0.8)', 1.6, 1, now);
 
     // falling snow over the whole scene
     bctx.fillStyle = '#ffffff';
