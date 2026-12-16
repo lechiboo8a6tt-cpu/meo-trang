@@ -276,63 +276,92 @@
     drawGift(104, 106, 11, 8, '#ffd76a', '#d90429');
   }
 
-  function drawCat(cx, groundY, hgt, bodyCol, rimCol, phase, tailSide, now) {
+  function drawCat(cx, groundY, hgt, bodyCol, rimCol, phase, tailSide, now, lean) {
     var u = hgt / 100;
     var breath = 1 + 0.018 * Math.sin(now * 0.0016 + phase);
     bctx.save();
     bctx.translate(cx, groundY);
+    bctx.rotate(Math.sin(now * 0.0013 + phase) * 0.065);
     bctx.scale(1, breath);
     bctx.beginPath();
-    bctx.moveTo(-44 * u, 0);
-    bctx.bezierCurveTo(-46 * u, -30 * u, -33 * u, -52 * u, -23 * u, -66 * u);
-    bctx.lineTo(-28 * u, -88 * u);
-    bctx.lineTo(-12 * u, -74 * u);
-    bctx.quadraticCurveTo(0, -80 * u, 12 * u, -74 * u);
-    bctx.lineTo(25 * u, -90 * u);
-    bctx.lineTo(24 * u, -66 * u);
-    bctx.bezierCurveTo(34 * u, -52 * u, 45 * u, -28 * u, 42 * u, -2 * u);
-    bctx.quadraticCurveTo(0, 4 * u, -44 * u, 0);
+    bctx.moveTo(-46 * u, 0);
+    bctx.bezierCurveTo(-49 * u, -28 * u, -37 * u, -50 * u, -28 * u, -62 * u);
+    bctx.lineTo((-31 + (lean || 0)) * u, -84 * u);
+    bctx.lineTo((-22 + (lean || 0)) * u, -98 * u);
+    bctx.lineTo((-11 + (lean || 0)) * u, -82 * u);
+    bctx.quadraticCurveTo((lean || 0) * u, -88 * u, (11 + (lean || 0)) * u, -82 * u);
+    bctx.lineTo((22 + (lean || 0)) * u, -98 * u);
+    bctx.lineTo((28 + (lean || 0)) * u, -84 * u);
+    bctx.bezierCurveTo((36 + (lean || 0) * 0.5) * u, -50 * u, 48 * u, -26 * u, 46 * u, -2 * u);
+    bctx.quadraticCurveTo(0, 5 * u, -46 * u, 0);
     bctx.closePath();
     bctx.fillStyle = bodyCol;
     bctx.fill();
-    bctx.beginPath();
-    bctx.moveTo(24 * u, -66 * u);
-    bctx.bezierCurveTo(34 * u, -52 * u, 45 * u, -28 * u, 42 * u, -2 * u);
     bctx.strokeStyle = rimCol;
-    bctx.lineWidth = 1.6 * u;
+    bctx.lineWidth = 1.7 * u;
+    bctx.setLineDash([1.5, 2.5]);
+    bctx.beginPath();
+    bctx.moveTo((-28 + (lean || 0) * 0.7) * u, -62 * u);
+    bctx.bezierCurveTo(-37 * u, -50 * u, -49 * u, -26 * u, -46 * u, 0);
+    bctx.stroke();
+    bctx.setLineDash([]);
+    bctx.beginPath();
+    bctx.moveTo((28 + (lean || 0)) * u, -84 * u);
+    bctx.bezierCurveTo((36 + (lean || 0) * 0.5) * u, -50 * u, 48 * u, -26 * u, 46 * u, -2 * u);
     bctx.stroke();
     // Santa hat tipped over one ear + scarf
     bctx.beginPath();
-    bctx.moveTo(-14 * u, -76 * u);
-    bctx.lineTo(11 * u, -79 * u);
-    bctx.quadraticCurveTo(16 * u, -88 * u, 15 * u, -94 * u);
-    bctx.quadraticCurveTo(22 * u, -90 * u, 19 * u, -82 * u);
+    bctx.moveTo(-16 * u, -82 * u);
+    bctx.lineTo(8 * u, -85 * u);
+    bctx.quadraticCurveTo(16 * u, -94 * u, 15 * u, -100 * u);
+    bctx.quadraticCurveTo(24 * u, -94 * u, 20 * u, -86 * u);
     bctx.closePath();
     bctx.fillStyle = '#d90429';
     bctx.fill();
-    bctx.fillRect(-15 * u, -80 * u, 29 * u, 5.5 * u);
+    bctx.fillRect(-17 * u, -86 * u, 27 * u, 5.5 * u);
     bctx.fillStyle = '#ffffff';
-    bctx.beginPath(); bctx.arc(16 * u, -88 * u, 3.6 * u, 0, Math.PI * 2); bctx.fill();
-    bctx.fillRect(-15 * u, -80 * u, 29 * u, 2.2 * u);
+    bctx.beginPath(); bctx.arc(17 * u, -95 * u, 3.8 * u, 0, Math.PI * 2); bctx.fill();
+    bctx.fillRect(-17 * u, -86 * u, 27 * u, 2.2 * u);
     bctx.fillStyle = '#d90429';
-    bctx.fillRect(-17 * u, -64 * u, 34 * u, 6 * u);
-    bctx.fillRect(10 * u, -58 * u, 7 * u, 12 * u);
+    bctx.fillRect(-20 * u, -64 * u, 40 * u, 6 * u);
+    bctx.fillRect(12 * u, -58 * u, 7 * u, 12 * u);
     bctx.restore();
 
-    // Tail curling around the side, tip swaying gently
     var sway = Math.sin(now * 0.0022 + phase) * 4 * u;
     bctx.beginPath();
     if (tailSide < 0) {
-      bctx.moveTo(cx - 38 * u, groundY - 2 * u);
-      bctx.quadraticCurveTo(cx - 58 * u, groundY + 1 * u, cx - (54 * u + sway), groundY - 8 * u);
+      bctx.moveTo(cx - 40 * u, groundY - 2 * u);
+      bctx.quadraticCurveTo(cx - 60 * u, groundY + 2 * u, cx - (48 * u + sway), groundY - 4 * u);
     } else {
-      bctx.moveTo(cx + 38 * u, groundY - 2 * u);
-      bctx.quadraticCurveTo(cx + 58 * u, groundY + 1 * u, cx + (54 * u - sway), groundY - 8 * u);
+      bctx.moveTo(cx + 40 * u, groundY - 2 * u);
+      bctx.quadraticCurveTo(cx + 60 * u, groundY + 2 * u, cx + (48 * u - sway), groundY - 4 * u);
     }
     bctx.strokeStyle = bodyCol;
-    bctx.lineWidth = 4.5 * u;
+    bctx.lineWidth = 5 * u;
     bctx.lineCap = 'round';
     bctx.stroke();
+  }
+
+  var HEART_PIX = [
+    ".XX.XX.",
+    "XXXXXXX",
+    "XXXXXXX",
+    ".XXXXX.",
+    "..XXX..",
+    "...X..."
+  ];
+  function drawPixelHeart(now) {
+    var pulse = 1 + 0.12 * Math.sin(now * 0.004);
+    var pix = 3 * pulse;
+    var hx = 161 - (7 * pix) / 2;
+    var hy = 52 + Math.sin(now * 0.002) * 1.5 - (6 * pix) / 2;
+    for (var r = 0; r < HEART_PIX.length; r++) {
+      for (var c = 0; c < HEART_PIX[r].length; c++) {
+        if (HEART_PIX[r][c] !== 'X') continue;
+        bctx.fillStyle = r < 2 ? '#ff8fab' : (r < 4 ? '#ff5c8a' : '#e91e63');
+        bctx.fillRect(hx + c * pix, hy + r * pix, pix - 0.4, pix - 0.4);
+      }
+    }
   }
 
   function drawButterfly(now) {
@@ -372,8 +401,9 @@
     drawTreeAndGifts(now);
 
     // the two cats from behind, breathing gently, tails swaying
-    drawCat(146, 111, 46, '#17171f', 'rgba(140,150,190,0.7)', 0, -1, now);
-    drawCat(176, 111, 48, '#f2ead8', 'rgba(190,170,140,0.8)', 1.6, 1, now);
+    drawCat(146, 111, 46, '#17171f', 'rgba(220,230,255,0.85)', 0, -1, now, 8);
+    drawCat(176, 111, 48, '#f2ead8', 'rgba(190,170,140,0.8)', 1.6, 1, now, -6);
+    drawPixelHeart(now);
 
     // falling snow over the whole scene
     bctx.fillStyle = '#ffffff';
