@@ -302,6 +302,22 @@
     bctx.strokeStyle = rimCol;
     bctx.lineWidth = 1.6 * u;
     bctx.stroke();
+    // Santa hat tipped over one ear + scarf
+    bctx.beginPath();
+    bctx.moveTo(-11 * u, -76 * u);
+    bctx.lineTo(9 * u, -79 * u);
+    bctx.quadraticCurveTo(16 * u, -88 * u, 15 * u, -94 * u);
+    bctx.quadraticCurveTo(22 * u, -90 * u, 19 * u, -82 * u);
+    bctx.closePath();
+    bctx.fillStyle = '#d90429';
+    bctx.fill();
+    bctx.fillRect(-12 * u, -80 * u, 23 * u, 5.5 * u);
+    bctx.fillStyle = '#ffffff';
+    bctx.beginPath(); bctx.arc(16 * u, -88 * u, 3.6 * u, 0, Math.PI * 2); bctx.fill();
+    bctx.fillRect(-12 * u, -80 * u, 23 * u, 2.2 * u);
+    bctx.fillStyle = '#d90429';
+    bctx.fillRect(-13 * u, -64 * u, 26 * u, 6 * u);
+    bctx.fillRect(7 * u, -58 * u, 6 * u, 12 * u);
     bctx.restore();
 
     // Tail curling around the side, tip swaying gently
