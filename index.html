@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1128">
+<title>Hai mèo ngắm trăng</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; overflow: hidden;
+    background: #05070f;
+    font-family: -apple-system, "Segoe UI", Arial, sans-serif;
+  }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<script>
+  var canvas = document.getElementById('scene');
+  var ctx = canvas.getContext('2d');
+
+  // Low-resolution pixel buffer, scaled up nearest-neighbour for the chunky pixel look
+  var BW = 240, BH = 150;
+  var buf = document.createElement('canvas');
+  buf.width = BW; buf.height = BH;
+  var bctx = buf.getContext('2d');
+
+  var W = 0, H = 0;
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth || document.documentElement.clientWidth || 390;
+    H = window.innerHeight || document.documentElement.clientHeight || 700;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function mixColor(c1, c2, t) {
+    var r = Math.round(lerp(c1[0], c2[0], t));
+    var g = Math.round(lerp(c1[1], c2[1], t));
+    var b = Math.round(lerp(c1[2], c2[2], t));
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+
+  // ---------- Static-ish scatter data ----------
+  var stars = [], sparkles = [], flowers = [], tufts = [], fireflies = [];
+  var i;
+  for (i = 0; i < 120; i++) {
+    stars.push({ x: Math.random() * BW, y: Math.random() * 92, r: 0.5 + Math.random() * 0.9, ph: Math.random() * Math.PI * 2, sp: 0.5 + Math.random() * 1.6 });
+  }
+  for (i = 0; i < 16; i++) {
+    sparkles.push({ x: 10 + Math.random() * (BW - 20), y: 6 + Math.random() * 78, ph: Math.random() * Math.PI * 2, sp: 0.7 + Math.random() * 1.2 });
+  }
+  var FLOWER_COLORS = ['#ff5c8a', '#ffd76a', '#7ac8ff', '#ffffff', '#ff9e7a', '#c39bff', '#ff4757'];
+  for (i = 0; i < 160; i++) {
+    var fy = 102 + Math.random() * 46;
+    flowers.push({
+      x: Math.random() * BW, y: fy,
+      s: 0.55 + (fy - 100) / 48 * 0.85,
+      stem: 3.5 + Math.random() * 4.5,
+      col: FLOWER_COLORS[(Math.random() * FLOWER_COLORS.length) | 0],
+      center: Math.random() < 0.5 ? '#ffe29a' : '#fff3c4',
+      ph: Math.random() * Math.PI * 2
+    });
+  }
+  for (i = 0; i < 130; i++) {
+    tufts.push({ x: Math.random() * BW, y: 100 + Math.random() * 48, h: 2.5 + Math.random() * 3.5, ph: Math.random() * Math.PI * 2 });
+  }
+  for (i = 0; i < 14; i++) {
+    fireflies.push({ a: Math.random() * Math.PI * 2, r: 20 + Math.random() * 80, sp: 0.15 + Math.random() * 0.3, ph: Math.random() * Math.PI * 2 });
+  }
+  var clouds = [
+    { x: 30, y: 26, s: 1.0, sp: 2.2 },
+    { x: 150, y: 16, s: 1.35, sp: 1.5 },
+    { x: 200, y: 48, s: 0.8, sp: 3.0 },
+    { x: 70, y: 58, s: 0.7, sp: 2.6 }
+  ];
+
+  // ---------- Scene pieces (drawn in buffer pixels) ----------
+  function drawSky() {
+    var stops = [
+      [0.00, [10, 17, 40]],
+      [0.45, [27, 35, 66]],
+      [0.62, [51, 35, 77]],
+      [0.68, [18, 58, 58]],
+      [1.00, [8, 26, 22]]
+    ];
+    for (var y = 0; y < BH; y += 2) {
+      var t = y / BH, c = stops[stops.length - 1].slice(1);
+      for (var k = 0; k < stops.length - 1; k++) {
+        if (t >= stops[k][0] && t <= stops[k + 1][0]) {
+          c = mixColor(stops[k][1], stops[k + 1][1], (t - stops[k][0]) / (stops[k + 1][0] - stops[k][0]));
+          break;
+        }
+      }
+      bctx.fillStyle = c;
+      bctx.fillRect(0, y, BW, 2);
+    }
+  }
+
+  function drawStars(now) {
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i];
+      var a = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(now * 0.001 * s.sp + s.ph));
+      bctx.globalAlpha = a;
+      bctx.fillStyle = '#eaf2ff';
+      bctx.fillRect(s.x, s.y, s.r, s.r);
+    }
+    for (var j = 0; j < sparkles.length; j++) {
+      var sp = sparkles[j];
+      var tw = 0.5 + 0.5 * Math.sin(now * 0.0012 * sp.sp + sp.ph);
+      if (tw < 0.55) continue;
+      bctx.globalAlpha = tw;
+      bctx.fillStyle = '#ffffff';
+      bctx.fillRect(sp.x - 3, sp.y - 0.6, 7, 1.2);
+      bctx.fillRect(sp.x - 0.6, sp.y - 3, 1.2, 7);
+    }
+    bctx.globalAlpha = 1;
+  }
+
+  function drawMoon() {
+    var mx = 42, my = 40, mr = 15;
+    var glow = bctx.createRadialGradient(mx, my, mr * 0.4, mx, my, mr * 2.6);
+    glow.addColorStop(0, 'rgba(245,230,168,0.35)');
+    glow.addColorStop(1, 'rgba(245,230,168,0)');
+    bctx.fillStyle = glow;
+    bctx.beginPath(); bctx.arc(mx, my, mr * 2.6, 0, Math.PI * 2); bctx.fill();
+
+    bctx.save();
+    bctx.beginPath(); bctx.arc(mx, my, mr, 0, Math.PI * 2); bctx.clip();
+    bctx.fillStyle = '#f5e6a8';
+    bctx.fillRect(mx - mr, my - mr, mr * 2, mr * 2);
+    bctx.fillStyle = 'rgba(190,165,95,0.55)';
+    var craters = [[-7,-5,3],[5,3,2.4],[-2,7,2],[8,-7,1.8],[-9,4,1.6]];
+    for (var i = 0; i < craters.length; i++) {
+      bctx.beginPath();
+      bctx.arc(mx + craters[i][0], my + craters[i][1], craters[i][2], 0, Math.PI * 2);
+      bctx.fill();
+    }
+    bctx.fillStyle = 'rgba(120,100,50,0.16)';
+    for (var y = my - mr; y < my + mr; y += 3) bctx.fillRect(mx - mr, y, mr * 2, 1);
+    bctx.restore();
+  }
+
+  function drawCloud(c) {
+    var bumps = [[0, 0, 26, 9], [-20, 3, 18, 7], [20, 3, 21, 7], [0, 5, 32, 8]];
+    bctx.fillStyle = 'rgba(147,169,204,0.85)';
+    var i;
+    for (i = 0; i < bumps.length; i++) {
+      bctx.beginPath();
+      bctx.ellipse(c.x + bumps[i][0] * c.s, c.y + 2.5 + bumps[i][1] * c.s, bumps[i][2] * c.s, bumps[i][3] * c.s, 0, 0, Math.PI * 2);
+      bctx.fill();
+    }
+    bctx.fillStyle = 'rgba(215,229,255,0.95)';
+    for (i = 0; i < bumps.length; i++) {
+      bctx.beginPath();
+      bctx.ellipse(c.x + bumps[i][0] * c.s, c.y + bumps[i][1] * c.s, bumps[i][2] * c.s, bumps[i][3] * c.s, 0, 0, Math.PI * 2);
+      bctx.fill();
+    }
+  }
+
+  function drawHillsAndField() {
+    bctx.beginPath();
+    bctx.moveTo(0, 97);
+    for (var x = 0; x <= BW; x += 8) bctx.lineTo(x, 96 + Math.sin(x * 0.05) * 1.6);
+    bctx.lineTo(BW, BH); bctx.lineTo(0, BH);
+    bctx.closePath();
+    var g = bctx.createLinearGradient(0, 96, 0, BH);
+    g.addColorStop(0, '#173d24');
+    g.addColorStop(1, '#081a10');
+    bctx.fillStyle = g;
+    bctx.fill();
+  }
+
+  function drawGrassAndFlowers(now) {
+    var i;
+    for (i = 0; i < tufts.length; i++) {
+      var t = tufts[i];
+      var sway = Math.sin(now * 0.0016 + t.ph) * 1.1;
+      bctx.strokeStyle = 'rgba(110,220,150,0.5)';
+      bctx.lineWidth = 1;
+      bctx.beginPath();
+      bctx.moveTo(t.x, t.y);
+      bctx.lineTo(t.x + sway, t.y - t.h);
+      bctx.moveTo(t.x + 1.6, t.y);
+      bctx.lineTo(t.x + 1.6 + sway * 0.6, t.y - t.h * 0.75);
+      bctx.stroke();
+    }
+    for (i = 0; i < flowers.length; i++) {
+      var f = flowers[i];
+      var sway2 = Math.sin(now * 0.0014 + f.ph) * 1.3 * f.s;
+      var topX = f.x + sway2, topY = f.y - f.stem * f.s;
+      bctx.strokeStyle = '#2c6b3d';
+      bctx.lineWidth = 1;
+      bctx.beginPath();
+      bctx.moveTo(f.x, f.y);
+      bctx.lineTo(topX, topY);
+      bctx.stroke();
+      var pr = 1.15 * f.s;
+      bctx.fillStyle = f.col;
+      bctx.fillRect(topX - pr - 0.7, topY - 0.7, 1.4, 1.4);
+      bctx.fillRect(topX + pr - 0.7, topY - 0.7, 1.4, 1.4);
+      bctx.fillRect(topX - 0.7, topY - pr - 0.7, 1.4, 1.4);
+      bctx.fillRect(topX - 0.7, topY + pr - 0.7, 1.4, 1.4);
+      bctx.fillStyle = f.center;
+      bctx.fillRect(topX - 0.8, topY - 0.8, 1.6, 1.6);
+    }
+  }
+
+  function drawCat(cx, groundY, hgt, bodyCol, rimCol, phase, tailSide, now) {
+    var u = hgt / 100;
+    var breath = 1 + 0.018 * Math.sin(now * 0.0016 + phase);
+    bctx.save();
+    bctx.translate(cx, groundY);
+    bctx.scale(1, breath);
+    bctx.beginPath();
+    bctx.moveTo(-32 * u, 0);
+    bctx.bezierCurveTo(-34 * u, -30 * u, -24 * u, -52 * u, -17 * u, -66 * u);
+    bctx.lineTo(-21 * u, -88 * u);
+    bctx.lineTo(-9 * u, -74 * u);
+    bctx.quadraticCurveTo(0, -80 * u, 9 * u, -74 * u);
+    bctx.lineTo(19 * u, -90 * u);
+    bctx.lineTo(18 * u, -66 * u);
+    bctx.bezierCurveTo(25 * u, -52 * u, 33 * u, -28 * u, 31 * u, -2 * u);
+    bctx.quadraticCurveTo(0, 4 * u, -32 * u, 0);
+    bctx.closePath();
+    bctx.fillStyle = bodyCol;
+    bctx.fill();
+    bctx.beginPath();
+    bctx.moveTo(18 * u, -66 * u);
+    bctx.bezierCurveTo(25 * u, -52 * u, 33 * u, -28 * u, 31 * u, -2 * u);
+    bctx.strokeStyle = rimCol;
+    bctx.lineWidth = 1.6 * u;
+    bctx.stroke();
+    bctx.restore();
+
+    // Tail curling around the side, tip swaying gently
+    var sway = Math.sin(now * 0.0022 + phase) * 4 * u;
+    bctx.beginPath();
+    if (tailSide < 0) {
+      bctx.moveTo(cx - 28 * u, groundY - 2 * u);
+      bctx.quadraticCurveTo(cx - 44 * u, groundY + 1 * u, cx - (40 * u + sway), groundY - 8 * u);
+    } else {
+      bctx.moveTo(cx + 28 * u, groundY - 2 * u);
+      bctx.quadraticCurveTo(cx + 44 * u, groundY + 1 * u, cx + (40 * u - sway), groundY - 8 * u);
+    }
+    bctx.strokeStyle = bodyCol;
+    bctx.lineWidth = 4.5 * u;
+    bctx.lineCap = 'round';
+    bctx.stroke();
+  }
+
+  function drawButterfly(now) {
+    var t = now * 0.0004;
+    var x = 196 + Math.sin(t * 1.7) * 26;
+    var y = 88 + Math.cos(t * 2.3) * 9 - Math.sin(t * 5) * 1.5;
+    var flap = Math.sin(now * 0.03) > 0 ? 0 : 1;
+    bctx.fillStyle = '#ffffff';
+    if (flap === 0) {
+      bctx.fillRect(x - 4, y - 2, 3, 2); bctx.fillRect(x + 1, y - 2, 3, 2);
+      bctx.fillRect(x - 3, y, 2, 2); bctx.fillRect(x + 1, y, 2, 2);
+    } else {
+      bctx.fillRect(x - 3, y - 2, 2, 2); bctx.fillRect(x + 1, y - 2, 2, 2);
+      bctx.fillRect(x - 2, y, 2, 2); bctx.fillRect(x, y, 2, 2);
+    }
+  }
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    var dt = 1 / 60;
+
+    drawSky();
+
+    // clouds drift slowly to the right and wrap around
+    for (var ci = 0; ci < clouds.length; ci++) {
+      var c = clouds[ci];
+      c.x += c.sp * dt;
+      if (c.x - 60 * c.s > BW) c.x = -60 * c.s;
+      drawCloud(c);
+    }
+
+    drawStars(now);
+    drawMoon();
+    drawHillsAndField();
+
+    // white ledge the cats sit on
+    bctx.fillStyle = '#e8e4d8';
+    bctx.fillRect(102, 94, 88, 5);
+    bctx.fillStyle = 'rgba(180,170,150,0.8)';
+    bctx.fillRect(102, 98, 88, 1.5);
+
+    drawGrassAndFlowers(now);
+    drawButterfly(now);
+
+    // the two cats from behind, breathing gently, tails swaying
+    drawCat(136, 95, 37, '#17171f', 'rgba(140,150,190,0.7)', 0, -1, now);
+    drawCat(160, 95, 38, '#f2ead8', 'rgba(190,170,140,0.8)', 1.6, 1, now);
+
+    // fireflies wandering over the field
+    bctx.fillStyle = '#ffe29a';
+    for (var fi = 0; fi < fireflies.length; fi++) {
+      var f = fireflies[fi];
+      var fx = 150 + Math.cos(now * 0.0002 * f.sp * 10 + f.a) * f.r;
+      var fy = 108 + Math.sin(now * 0.0003 * f.sp * 10 + f.ph) * 18;
+      bctx.globalAlpha = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(now * 0.004 + f.ph * 4));
+      bctx.fillRect(fx, fy, 1.6, 1.6);
+    }
+    bctx.globalAlpha = 1;
+
+    // blit the pixel buffer, scaled up with crisp pixels
+    var scale = Math.min(W / BW, H / BH);
+    var dw = BW * scale, dh = BH * scale;
+    ctx.clearRect(0, 0, W, H);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(buf, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  }
+  requestAnimationFrame(frame);
+</script>
+</body>
+</html>
