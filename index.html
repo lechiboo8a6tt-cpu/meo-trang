@@ -351,14 +351,14 @@
     "...X..."
   ];
   function drawPixelHeart(now) {
-    var pulse = 1 + 0.12 * Math.sin(now * 0.004);
-    var pix = 3 * pulse;
+    var pulse = 1 + 0.18 * Math.sin(now * 0.004);
+    var pix = 1.9 * pulse;
     var hx = 161 - (7 * pix) / 2;
-    var hy = 52 + Math.sin(now * 0.002) * 1.5 - (6 * pix) / 2;
+    var hy = 56 + Math.sin(now * 0.002) * 1.2 - (6 * pix) / 2;
     for (var r = 0; r < HEART_PIX.length; r++) {
       for (var c = 0; c < HEART_PIX[r].length; c++) {
         if (HEART_PIX[r][c] !== 'X') continue;
-        bctx.fillStyle = r < 2 ? '#ff8fab' : (r < 4 ? '#ff5c8a' : '#e91e63');
+        bctx.fillStyle = r < 2 ? '#ffb3c6' : (r < 4 ? '#ff7aa8' : '#f43f72');
         bctx.fillRect(hx + c * pix, hy + r * pix, pix - 0.4, pix - 0.4);
       }
     }
