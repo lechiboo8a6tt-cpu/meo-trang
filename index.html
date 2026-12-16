@@ -49,7 +49,7 @@
     L.treeBot = L.horizon + 2;
     L.moonX = Math.round(BW * 0.19);
     L.moonY = Math.round(BH * 0.28);
-    L.moonR = Math.max(12, Math.round(BW * 0.075));
+    L.moonR = Math.max(14, Math.round(BW * 0.09));
     regenScatter();
   }
   window.addEventListener('resize', resize);
@@ -381,8 +381,8 @@
     drawTreeAndGifts(now);
 
     // the two cats from behind, breathing gently, tails swaying
-    drawCat(Math.round(BW * 0.62), L.groundY, Math.round(BH * 0.30), '#17171f', 'rgba(140,150,190,0.7)', 0, -1, now);
-    drawCat(Math.round(BW * 0.84), L.groundY, Math.round(BH * 0.31), '#f2ead8', 'rgba(190,170,140,0.8)', 1.6, 1, now);
+    drawCat(Math.round(BW * 0.62), L.groundY, Math.round(BH * 0.36), '#17171f', 'rgba(140,150,190,0.7)', 0, -1, now);
+    drawCat(Math.round(BW * 0.84), L.groundY, Math.round(BH * 0.37), '#f2ead8', 'rgba(190,170,140,0.8)', 1.6, 1, now);
 
     // falling snow over the whole scene
     bctx.fillStyle = '#ffffff';
