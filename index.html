@@ -227,6 +227,7 @@
   var C_HEART_HI = packRGB(255, 186, 210);
   var C_HEART_MID = packRGB(255, 112, 158);
   var C_HEART_DEEP = packRGB(240, 62, 114);
+  var C_SKY_TEXT = packRGB(255, 241, 214);
   var C_BUTTERFLY = packRGB(242, 248, 255);
   var C_SNOW = packRGB(244, 250, 255);
 
@@ -464,6 +465,38 @@
         if ((wc + wb) % 4 === 0 && hash2(wc, wr) < 0.25) continue;
         setCell(wc, wr, wb === 1 ? '=' : '-', wb === 1 ? C_MOON_WISP2 : C_MOON_WISP);
       }
+    }
+  }
+
+  // Hand-written pixel lettering on the sky: "Low" + heart + "Bum", centred in cell space
+  // so it stays centred and readable on both portrait phones and wide screens.
+  var SKY_TEXT_GLYPHS = [
+    { w: 5, heart: false, rows: ['10000', '10000', '10000', '10000', '10000', '10000', '11111'] },
+    { w: 5, heart: false, rows: ['00000', '00000', '01110', '10001', '10001', '10001', '01110'] },
+    { w: 5, heart: false, rows: ['00000', '00000', '10001', '10001', '10001', '10101', '01010'] },
+    { w: 7, heart: true, rows: ['0110110', '1111111', '1111111', '1111111', '0111110', '0011100', '0001000'] },
+    { w: 5, heart: false, rows: ['11110', '10001', '10001', '11110', '10001', '10001', '11110'] },
+    { w: 5, heart: false, rows: ['00000', '00000', '10001', '10001', '10001', '10011', '01101'] },
+    { w: 5, heart: false, rows: ['00000', '00000', '11111', '10101', '10101', '10101', '10101'] }
+  ];
+  var SKY_TEXT_W = 43; // 5+1+5+1+5+1+7+1+5+1+5+1+5
+
+  function drawSkyText(now) {
+    var startC = Math.floor((cols - SKY_TEXT_W) / 2);
+    var startR = Math.max(3, Math.floor(rows * 0.07));
+    var heartCol = (Math.floor(now / 900) % 2 === 0) ? C_HEART_MID : C_HEART_DEEP;
+    var xOff = startC;
+    for (var gi = 0; gi < SKY_TEXT_GLYPHS.length; gi++) {
+      var g = SKY_TEXT_GLYPHS[gi];
+      var col = g.heart ? heartCol : C_SKY_TEXT;
+      var ch = g.heart ? '@' : '#';
+      for (var y = 0; y < g.rows.length; y++) {
+        var rowStr = g.rows[y];
+        for (var x = 0; x < g.w; x++) {
+          if (rowStr.charAt(x) === '1') setCell(xOff + x, startR + y, ch, col);
+        }
+      }
+      xOff += g.w + 1;
     }
   }
 
@@ -884,6 +917,7 @@
     drawStars(now);
     drawClouds(now);
     drawMoon(now);
+    drawSkyText(now);
     drawFlowers(now, 60, 72.5);
     renderSemanticSilhouettes(now);
     drawTreeDecorationsAndGifts(now);
